@@ -1,0 +1,125 @@
+# Global Retry Budget Benchmark
+# File: scarcity.toml
+# Description: Defines the scarcity experiment: three strategies at beta = 3, 6
+# and 12 tokens/s with C = 12, in 8 blocks.
+#
+# Author: Victor Månsson
+# Date: 14th September 2026
+# License: Apache License 2.0 (see LICENSE)
+
+name = "scarcity"
+
+[design]
+workflows = 1371
+target_n = 391
+time_limit_s = 720
+items = 2
+restart = "all"
+frontend_cpu_limit = "500m"
+profiles = ["homogeneous", "heterogeneous", "changing"]
+treatments = ["equal", "fcfs", "adaptive"]
+controls = []
+max_attempts = 3
+
+[design.load]
+model = "closed"
+vus = 4
+think_ms = 400
+
+[design.budget]
+capacity = 12.0
+
+[design.retry]
+max_attempts = 3
+backoff_base_ms = 25
+backoff_multiplier = 2
+backoff_max_ms = 1000
+backoff_jitter = 0
+attempt_timeout_ms = 0
+coordinator_timeout_ms = 250
+propagation = "passthrough"
+
+[design.adaptive]
+window_ms = 6000
+update_ms = 1000
+prior = 20
+epsilon = 0.01
+min_share = 0.05
+
+[design.observations]
+report_ms = 1000
+report_timeout_ms = 1000
+mark_ms = 1000
+snapshot_ms = 1000
+
+[design.fault_profiles.homogeneous.rates]
+frontend = 0.05
+checkout = 0.05
+shipping = 0.05
+recommendation = 0.05
+
+[design.fault_profiles.heterogeneous.rates]
+frontend = 0.02
+checkout = 0.05
+shipping = 0.11
+recommendation = 0.10
+
+[design.fault_profiles.changing]
+switch_at = 283
+
+[design.fault_profiles.changing.rates]
+frontend = 0.02
+checkout = 0.05
+shipping = 0.11
+recommendation = 0.02
+
+[design.fault_profiles.changing.rates2]
+frontend = 0.065
+checkout = 0.05
+shipping = 0.02
+recommendation = 0.02
+
+[sweep]
+betas = [3.0, 6.0, 12.0]
+plan_seed_base = 2026111500
+label = "Scarcity experiment: retry-budget strategies at beta = {beta} tokens/s (C = 12), block {block} of {blocks}"
+
+[[sweep.blocks]]
+experiment = "sc1-k01"
+seed = 1292086694
+beta_order = [6.0, 3.0, 12.0]
+
+[[sweep.blocks]]
+experiment = "sc1-k02"
+seed = 2598498183
+beta_order = [6.0, 12.0, 3.0]
+
+[[sweep.blocks]]
+experiment = "sc1-k03"
+seed = 1510188667
+beta_order = [12.0, 6.0, 3.0]
+
+[[sweep.blocks]]
+experiment = "sc1-k04"
+seed = 4261455315
+beta_order = [6.0, 12.0, 3.0]
+
+[[sweep.blocks]]
+experiment = "sc1-k05"
+seed = 3773860815
+beta_order = [12.0, 3.0, 6.0]
+
+[[sweep.blocks]]
+experiment = "sc1-k06"
+seed = 2928800126
+beta_order = [6.0, 12.0, 3.0]
+
+[[sweep.blocks]]
+experiment = "sc1-k07"
+seed = 644469806
+beta_order = [12.0, 3.0, 6.0]
+
+[[sweep.blocks]]
+experiment = "sc1-k08"
+seed = 2125720250
+beta_order = [12.0, 3.0, 6.0]

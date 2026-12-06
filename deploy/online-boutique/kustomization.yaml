@@ -1,0 +1,30 @@
+# Global Retry Budget Benchmark
+# File: kustomization.yaml
+# Description: Lists the unchanged Online Boutique manifests of the ECSA 2026
+# study.
+#
+# Author: Victor Månsson
+# Date: 14th September 2026
+# License: Apache License 2.0 (see LICENSE)
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - adservice.yaml
+  - cartservice.yaml
+  - checkoutservice.yaml
+  - currencyservice.yaml
+  - emailservice.yaml
+  - frontend.yaml
+  - paymentservice.yaml
+  - productcatalogservice.yaml
+  - recommendationservice.yaml
+  - shippingservice.yaml
+  - redis-cart.yaml
+
+patches:
+  - target:
+      kind: Deployment
+      name: "^(adservice|cartservice|checkoutservice|currencyservice|emailservice|paymentservice|productcatalogservice|recommendationservice|shippingservice)$"
+    path: patches/common.yaml

@@ -1,0 +1,101 @@
+# Global Retry Budget Benchmark
+# File: basis.toml
+# Description: Defines the basis experiment: three strategies at beta = 6
+# tokens/s and C = 12 in 10 blocks, plus reference controls.
+#
+# Author: Victor Månsson
+# Date: 14th September 2026
+# License: Apache License 2.0 (see LICENSE)
+
+name = "basis"
+
+[design]
+workflows = 1371
+target_n = 391
+time_limit_s = 720
+items = 2
+restart = "all"
+frontend_cpu_limit = "500m"
+profiles = ["homogeneous", "heterogeneous", "changing"]
+
+[design.load]
+model = "closed"
+vus = 4
+think_ms = 400
+
+[design.budget]
+beta = 6.0
+capacity = 12.0
+
+[design.retry]
+max_attempts = 3
+backoff_base_ms = 25
+backoff_multiplier = 2
+backoff_max_ms = 1000
+backoff_jitter = 0
+attempt_timeout_ms = 0
+coordinator_timeout_ms = 250
+propagation = "passthrough"
+
+[design.adaptive]
+window_ms = 6000
+update_ms = 1000
+prior = 20
+epsilon = 0.01
+min_share = 0.05
+
+[design.observations]
+report_ms = 1000
+report_timeout_ms = 1000
+mark_ms = 1000
+snapshot_ms = 1000
+
+[design.fault_profiles.homogeneous.rates]
+frontend = 0.05
+checkout = 0.05
+shipping = 0.05
+recommendation = 0.05
+
+[design.fault_profiles.heterogeneous.rates]
+frontend = 0.02
+checkout = 0.05
+shipping = 0.11
+recommendation = 0.10
+
+[design.fault_profiles.changing]
+switch_at = 283
+
+[design.fault_profiles.changing.rates]
+frontend = 0.02
+checkout = 0.05
+shipping = 0.11
+recommendation = 0.02
+
+[design.fault_profiles.changing.rates2]
+frontend = 0.065
+checkout = 0.05
+shipping = 0.02
+recommendation = 0.02
+
+[[batches]]
+name = "policies"
+experiment = "b1pol"
+label = "Basis experiment: retry-budget strategies (beta = 6 tokens/s, C = 12)"
+plan_seed = 20261030
+blocks = 10
+block_seeds = [2342139474, 2406211727, 3717306163, 1159826031, 1457265852,
+               1771800278, 636041783, 356403669, 1220573684, 2891905418]
+max_attempts = 2
+treatments = ["equal", "fcfs", "adaptive"]
+controls = []
+
+[[batches]]
+name = "controls"
+experiment = "b1ctl"
+label = "Basis experiment: reference controls (fault-free, no retries, unlimited budget)"
+plan_seed = 20261031
+blocks = 2
+block_seeds = [2342139474, 2406211727]
+max_attempts = 2
+treatments = []
+controls = ["fault-free", "no-retry", "unbudgeted"]

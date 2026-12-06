@@ -1,0 +1,67 @@
+# Global Retry Budget Benchmark
+# File: coordinator.yaml
+# Description: Deploys the central retry-budget coordinator and its service.
+#
+# Author: Victor Månsson
+# Date: 14th September 2026
+# License: Apache License 2.0 (see LICENSE)
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: retry-budget-coordinator
+  labels:
+    app: retry-budget-coordinator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: retry-budget-coordinator
+  template:
+    metadata:
+      labels:
+        app: retry-budget-coordinator
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+      containers:
+        - name: coordinator
+          image: rb-coordinator
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - {name: RB_POLICY, value: "fcfs"}
+            - {name: RB_NODES, value: "frontend,checkout,shipping,recommendation"}
+            - {name: RB_ADAPT_WINDOW_MS, value: "6000"}
+            - {name: RB_ADAPT_UPDATE_MS, value: "1000"}
+            - {name: RB_ADAPT_PRIOR, value: "20"}
+            - {name: RB_ADAPT_EPSILON, value: "0.01"}
+            - {name: RB_ADAPT_MIN_SHARE, value: "0.05"}
+            - {name: GOMAXPROCS, value: ""}
+            - {name: RB_RUN_ID, value: unset}
+            - {name: RB_BETA, value: "0"}
+            - {name: RB_CAPACITY, value: "0"}
+            - {name: RB_INITIAL, value: full}
+            - {name: RB_SNAPSHOT_MS, value: "1000"}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 250m, memory: 32Mi}
+            limits: {cpu: "1", memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: retry-budget-coordinator
+  labels:
+    app: retry-budget-coordinator
+spec:
+  selector:
+    app: retry-budget-coordinator
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

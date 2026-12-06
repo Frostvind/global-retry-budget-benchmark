@@ -1,0 +1,29 @@
+# Global Retry Budget Benchmark
+# File: envoy-sidecar.yaml
+# Description: Makes the nine Envoy sidecars start with envoy.yaml.tmpl.
+#
+# Author: Victor Månsson
+# Date: 14th September 2026
+# License: Apache License 2.0 (see LICENSE)
+
+- op: replace
+  path: /spec/template/spec/containers/1/imagePullPolicy
+  value: IfNotPresent
+- op: add
+  path: /spec/template/spec/containers/1/command
+  value:
+    - /bin/sh
+    - -c
+    - sed "s/PORT_PLACEHOLDER/${BACKEND_PORT}/" /config/envoy.yaml.tmpl > /tmp/envoy.yaml && exec envoy -c /tmp/envoy.yaml
+- op: add
+  path: /spec/template/spec/containers/1/volumeMounts
+  value:
+    - name: envoy-template
+      mountPath: /config
+      readOnly: true
+- op: add
+  path: /spec/template/spec/volumes
+  value:
+    - name: envoy-template
+      configMap:
+        name: envoy-header-fault

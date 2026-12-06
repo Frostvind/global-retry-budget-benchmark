@@ -1,0 +1,11 @@
+# Global Retry Budget Benchmark
+# File: .gitignore
+# Description: Keeps measurement results and local files out of version control.
+#
+# Author: Victor Månsson
+# Date: 14th September 2026
+# License: Apache License 2.0 (see LICENSE)
+
+results/
+__pycache__/
+.DS_Store

@@ -1,0 +1,134 @@
+# Global Retry Budget Benchmark
+# File: services.yaml
+# Description: Switches the four retry-owning services to our images and lists
+# their retry-library settings.
+#
+# Author: Victor Månsson
+# Date: 14th September 2026
+# License: Apache License 2.0 (see LICENSE)
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: RB_MARK_MS, value: "1000"}
+            - {name: RB_FAULT_RATES_2, value: ""}
+            - {name: RB_FAULT_SWITCH_AT, value: ""}
+            - {name: RB_REPORT_MS, value: "1000"}
+            - {name: RB_REPORT_TIMEOUT_MS, value: "1000"}
+            - {name: GOMAXPROCS, value: ""}
+            - {name: RB_NODE, value: frontend}
+            - {name: RB_RUN_ID, value: unset}
+            - {name: RB_SEED, value: "1"}
+            - {name: RB_FAULT_RATES, value: ""}
+            - {name: RB_RETRY_MAX_ATTEMPTS, value: "1"}
+            - {name: RB_BUDGET_MODE, value: coordinator}
+            - {name: RB_COORDINATOR_URL, value: "http://retry-budget-coordinator:8080"}
+            - {name: RB_COORDINATOR_TIMEOUT_MS, value: "50"}
+            - {name: RB_BACKOFF_BASE_MS, value: "25"}
+            - {name: RB_BACKOFF_MULTIPLIER, value: "2"}
+            - {name: RB_BACKOFF_MAX_MS, value: "1000"}
+            - {name: RB_BACKOFF_JITTER, value: "0"}
+            - {name: RB_ATTEMPT_TIMEOUT_MS, value: "0"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkoutservice
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: RB_MARK_MS, value: "1000"}
+            - {name: RB_FAULT_RATES_2, value: ""}
+            - {name: RB_FAULT_SWITCH_AT, value: ""}
+            - {name: RB_REPORT_MS, value: "1000"}
+            - {name: RB_REPORT_TIMEOUT_MS, value: "1000"}
+            - {name: GOMAXPROCS, value: ""}
+            - {name: RB_NODE, value: checkout}
+            - {name: RB_RUN_ID, value: unset}
+            - {name: RB_SEED, value: "1"}
+            - {name: RB_FAULT_RATES, value: ""}
+            - {name: RB_RETRY_MAX_ATTEMPTS, value: "1"}
+            - {name: RB_BUDGET_MODE, value: coordinator}
+            - {name: RB_COORDINATOR_URL, value: "http://retry-budget-coordinator:8080"}
+            - {name: RB_COORDINATOR_TIMEOUT_MS, value: "50"}
+            - {name: RB_BACKOFF_BASE_MS, value: "25"}
+            - {name: RB_BACKOFF_MULTIPLIER, value: "2"}
+            - {name: RB_BACKOFF_MAX_MS, value: "1000"}
+            - {name: RB_BACKOFF_JITTER, value: "0"}
+            - {name: RB_ATTEMPT_TIMEOUT_MS, value: "0"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recommendationservice
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: RB_MARK_MS, value: "1000"}
+            - {name: RB_FAULT_RATES_2, value: ""}
+            - {name: RB_FAULT_SWITCH_AT, value: ""}
+            - {name: RB_REPORT_MS, value: "1000"}
+            - {name: RB_REPORT_TIMEOUT_MS, value: "1000"}
+            - {name: GOMAXPROCS, value: ""}
+            - {name: RB_NODE, value: recommendation}
+            - {name: RB_RUN_ID, value: unset}
+            - {name: RB_SEED, value: "1"}
+            - {name: RB_FAULT_RATES, value: ""}
+            - {name: RB_RETRY_MAX_ATTEMPTS, value: "1"}
+            - {name: RB_BUDGET_MODE, value: coordinator}
+            - {name: RB_COORDINATOR_URL, value: "http://retry-budget-coordinator:8080"}
+            - {name: RB_COORDINATOR_TIMEOUT_MS, value: "50"}
+            - {name: RB_BACKOFF_BASE_MS, value: "25"}
+            - {name: RB_BACKOFF_MULTIPLIER, value: "2"}
+            - {name: RB_BACKOFF_MAX_MS, value: "1000"}
+            - {name: RB_BACKOFF_JITTER, value: "0"}
+            - {name: RB_ATTEMPT_TIMEOUT_MS, value: "0"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shippingservice
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: RB_MARK_MS, value: "1000"}
+            - {name: RB_FAULT_RATES_2, value: ""}
+            - {name: RB_FAULT_SWITCH_AT, value: ""}
+            - {name: RB_REPORT_MS, value: "1000"}
+            - {name: RB_REPORT_TIMEOUT_MS, value: "1000"}
+            - {name: GOMAXPROCS, value: ""}
+            - {name: PRODUCT_CATALOG_SERVICE_ADDR, value: "productcatalogservice:3550"}
+            - {name: RB_NODE, value: shipping}
+            - {name: RB_RUN_ID, value: unset}
+            - {name: RB_SEED, value: "1"}
+            - {name: RB_FAULT_RATES, value: ""}
+            - {name: RB_RETRY_MAX_ATTEMPTS, value: "1"}
+            - {name: RB_BUDGET_MODE, value: coordinator}
+            - {name: RB_COORDINATOR_URL, value: "http://retry-budget-coordinator:8080"}
+            - {name: RB_COORDINATOR_TIMEOUT_MS, value: "50"}
+            - {name: RB_BACKOFF_BASE_MS, value: "25"}
+            - {name: RB_BACKOFF_MULTIPLIER, value: "2"}
+            - {name: RB_BACKOFF_MAX_MS, value: "1000"}
+            - {name: RB_BACKOFF_JITTER, value: "0"}
+            - {name: RB_ATTEMPT_TIMEOUT_MS, value: "0"}
+            - {name: RB_PROPAGATION, value: passthrough}

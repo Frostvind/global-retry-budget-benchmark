@@ -1,0 +1,71 @@
+# Global Retry Budget Benchmark
+# File: kustomization.yaml
+# Description: Assembles the benchmark environment: Online Boutique with our
+# services, the coordinator and the Envoy sidecars.
+#
+# Author: Victor Månsson
+# Date: 14th September 2026
+# License: Apache License 2.0 (see LICENSE)
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: retry-budget
+
+resources:
+  - namespace.yaml
+  - online-boutique
+  - coordinator.yaml
+
+configMapGenerator:
+  - name: envoy-header-fault
+    files:
+      - envoy.yaml.tmpl
+
+images:
+  - name: redis
+    digest: sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0
+  - name: gcr.io/google-samples/microservices-demo/adservice
+    digest: sha256:4780e3e9dacc787ebf1e338f2cb989823f92b2cf7ab9935d554bd9d0a687e444
+  - name: gcr.io/google-samples/microservices-demo/cartservice
+    digest: sha256:d1fa1f7f0978fb5e37241c64230fb3287b22f7771ae4a7c1f542adcd4103abc7
+  - name: gcr.io/google-samples/microservices-demo/currencyservice
+    digest: sha256:6fd3ab6d1a33674e8ad1e113328dccfcb9f2f28b0bea27296cf0f45bcd5d183f
+  - name: gcr.io/google-samples/microservices-demo/emailservice
+    digest: sha256:86cfe447a4a12770fceb64b2157af9b203b4d99bc03ad27fb26628577cba51a1
+  - name: gcr.io/google-samples/microservices-demo/paymentservice
+    digest: sha256:64df556b6fb98e258e7e51f06ac0780564c34b021cc2749aa65b2eae6c9fd6ae
+  - name: gcr.io/google-samples/microservices-demo/productcatalogservice
+    digest: sha256:1ad7e6cd79d20e33dc5eed61c80f9cac3e6cf7e31f449902c5fdffe4066166a1
+  - name: ghcr.io/cmendesce/server-app
+    digest: sha256:f9fb48c78b245534fb9f42eeafa0d9f24c99f780795cb8ba9b5f501a48650679
+  - name: ghcr.io/cmendesce/envoy
+    newName: ghcr.io/cmendesce/server-app
+    digest: sha256:f9fb48c78b245534fb9f42eeafa0d9f24c99f780795cb8ba9b5f501a48650679
+  - name: ghcr.io/cmendesce/microservices-demo/frontend
+    newName: rb-frontend
+    newTag: benchmark
+  - name: ghcr.io/cmendesce/microservices-demo/checkoutservice
+    newName: rb-checkoutservice
+    newTag: benchmark
+  - name: gcr.io/google-samples/microservices-demo/recommendationservice
+    newName: rb-recommendation
+    newTag: benchmark
+  - name: gcr.io/google-samples/microservices-demo/shippingservice
+    newName: rb-shippingservice
+    newTag: benchmark
+  - name: rb-coordinator
+    newTag: benchmark
+
+patches:
+  - target:
+      kind: Deployment
+      name: "^(adservice|cartservice|checkoutservice|currencyservice|emailservice|paymentservice|productcatalogservice|recommendationservice|shippingservice)$"
+    path: patches/envoy-sidecar.yaml
+  - path: patches/services.yaml
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: frontend-external

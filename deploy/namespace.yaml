@@ -1,0 +1,14 @@
+# Global Retry Budget Benchmark
+# File: namespace.yaml
+# Description: Creates the namespace retry-budget.
+#
+# Author: Victor Månsson
+# Date: 14th September 2026
+# License: Apache License 2.0 (see LICENSE)
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: retry-budget
+  labels:
+    purpose: retry-budget-benchmark
